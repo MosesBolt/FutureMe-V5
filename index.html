@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FutureMe V5</title>
+<style>
+:root{
+--bg:#0b0b0b;--card:#171717;--accent:#e11d48;--text:#ffffff;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
+#splash{
+position:fixed;inset:0;display:flex;flex-direction:column;
+justify-content:center;align-items:center;
+background:linear-gradient(135deg,#000,#18000a);
+z-index:9999;
+}
+.logo{font-size:3rem;font-weight:bold}
+.sub{color:#bbb;margin:10px}
+.bar{width:250px;height:10px;background:#222;border-radius:99px;overflow:hidden}
+.barfill{height:100%;width:0;background:var(--accent);animation:load 8s linear forwards}
+@keyframes load{to{width:100%}}
+
+#app{display:none;padding-bottom:70px}
+header{text-align:center;padding:15px}
+.container{padding:12px;max-width:1200px;margin:auto}
+.card{background:var(--card);padding:15px;border-radius:18px;margin-bottom:12px}
+input,textarea,select{
+width:100%;padding:10px;margin-top:8px;border:none;border-radius:10px;
+background:#222;color:white
+}
+button{
+background:var(--accent);color:white;border:none;padding:10px 14px;
+border-radius:10px;margin-top:8px;cursor:pointer
+}
+.progress{height:18px;background:#222;border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),orange)}
+.nav{
+position:fixed;bottom:0;left:0;right:0;background:#111;
+display:flex;justify-content:space-around;padding:12px;
+}
+.nav button{background:none;margin:0}
+.page{display:none}
+.page.active{display:block}
+.badge{display:inline-block;padding:6px 10px;background:#222;border-radius:999px;margin:3px}
+#chatbox{height:180px;overflow:auto;background:#111;padding:10px;border-radius:10px}
+@media(min-width:768px){
+.nav{position:static;border-radius:15px;margin:10px}
+.container{max-width:1000px}
+}
+</style>
+</head>
+<body>
+
+<div id="splash">
+<div class="logo">🚀 FutureMe V5</div>
+<div class="sub">Powered by Geofonx</div>
+<div class="bar"><div class="barfill"></div></div>
+</div>
+
+<div id="app">
+
+<header>
+<h1>🚀 FutureMe</h1>
+<p id="mode"></p>
+</header>
+
+<div class="nav">
+<button onclick="showPage('home')">🏠 Home</button>
+<button onclick="showPage('goals')">🎯 Goals</button>
+<button onclick="showPage('chat')">🤖 Chat</button>
+<button onclick="showPage('profile')">👤 Profile</button>
+<button onclick="showPage('settings')">⚙️ Settings</button>
+</div>
+
+<div class="container">
+
+<div id="home" class="page active">
+<div class="card">
+<h2 id="futureName">Future You</h2>
+<p id="futureInfo">Future You is waiting...</p>
+<div class="progress"><div id="fill" class="fill"></div></div>
+<p id="construct">0% Constructed</p>
+</div>
+
+<div class="card">
+<h3>XP & Streak</h3>
+<p id="xp">0 XP</p>
+<p id="streak">🔥 0 Days</p>
+<button onclick="gainXP(100)">+100 XP</button>
+<button onclick="checkin()">Daily Check-In</button>
+</div>
+
+<div class="card">
+<h3>🏆 Achievements</h3>
+<div id="badges"></div>
+</div>
+</div>
+
+<div id="goals" class="page">
+<div class="card">
+<h2>Dream Vault</h2>
+<input id="dreamInput" placeholder="Add dream">
+<button onclick="addDream()">Add Dream</button>
+<ul id="dreams"></ul>
+</div>
+
+<div class="card">
+<h2>Timeline</h2>
+<input id="timelineInput" placeholder="Add milestone">
+<button onclick="addTimeline()">Add</button>
+<ul id="timeline"></ul>
+</div>
+</div>
+
+<div id="chat" class="page">
+<div class="card">
+<h2>Future Self Chat</h2>
+<div id="chatbox"></div>
+<input id="msg" placeholder="Talk to Future You">
+<button onclick="sendMsg()">Send</button>
+</div>
+</div>
+
+<div id="profile" class="page">
+<div class="card">
+<h2>Future Profile</h2>
+<input id="name" placeholder="Future Name">
+<input id="career" placeholder="Career">
+<input id="city" placeholder="Location">
+<button onclick="saveProfile()">Save</button>
+</div>
+
+<div class="card">
+<h2>About Developer</h2>
+<p><b>Moses</b> is a student builder, aspiring engineer and founder of Geofonx.</p>
+<p>Geofonx connects Africans with technology, innovation and opportunities.</p>
+</div>
+</div>
+
+<div id="settings" class="page">
+<div class="card">
+<h2>Theme</h2>
+<select id="theme" onchange="setTheme()">
+<option value="ceo">Midnight CEO</option>
+<option value="cosmic">Cosmic Future</option>
+<option value="matrix">Matrix Builder</option>
+<option value="sunrise">Sunrise</option>
+</select>
+</div>
+
+<div class="card">
+<h2>Display Mode</h2>
+<p>This app automatically switches between mobile and desktop layouts.</p>
+<p id="displayMode"></p>
+</div>
+</div>
+
+</div>
+</div>
+
+<script>
+setTimeout(()=>{
+document.getElementById('splash').style.display='none';
+document.getElementById('app').style.display='block';
+},8000);
+
+let xp=+localStorage.getItem('xp')||0;
+let streak=+localStorage.getItem('streak')||0;
+
+function showPage(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+function update(){
+document.getElementById('xp').innerText=xp+' XP';
+document.getElementById('streak').innerText='🔥 '+streak+' Days';
+
+let pct=Math.min(100,Math.floor(xp/50));
+document.getElementById('construct').innerText=pct+'% Constructed';
+document.getElementById('fill').style.width=pct+'%';
+
+let b=[];
+if(xp>=100)b.push('🏆 First Step');
+if(xp>=1000)b.push('🚀 Builder');
+if(streak>=7)b.push('🔥 Consistent');
+document.getElementById('badges').innerHTML=b.map(x=>'<span class="badge">'+x+'</span>').join('');
+
+localStorage.setItem('xp',xp);
+localStorage.setItem('streak',streak);
+}
+
+function gainXP(v){xp+=v;update();}
+function checkin(){streak++;xp+=20;update();}
+
+function saveProfile(){
+localStorage.setItem('name',name.value);
+localStorage.setItem('career',career.value);
+localStorage.setItem('city',city.value);
+loadProfile();
+}
+
+function loadProfile(){
+let n=localStorage.getItem('name')||'Future You';
+let c=localStorage.getItem('career')||'';
+let cityv=localStorage.getItem('city')||'';
+futureName.innerText=n;
+futureInfo.innerText=c+' '+cityv;
+}
+
+function addDream(){
+let li=document.createElement('li');
+li.textContent=dreamInput.value;
+dreams.appendChild(li);
+dreamInput.value='';
+}
+
+function addTimeline(){
+let li=document.createElement('li');
+li.textContent=timelineInput.value;
+timeline.appendChild(li);
+timelineInput.value='';
+}
+
+function sendMsg(){
+let responses=[
+'Keep building.',
+'Future you is proud of your progress.',
+'Discipline wins.',
+'Stay focused on the mission.',
+'One step at a time.'
+];
+chatbox.innerHTML += '<p><b>You:</b> '+msg.value+'</p>';
+chatbox.innerHTML += '<p><b>Future You:</b> '+responses[Math.floor(Math.random()*responses.length)]+'</p>';
+msg.value='';
+}
+
+function setTheme(){
+let t=theme.value;
+if(t==='ceo')document.documentElement.style.cssText='--bg:#0b0b0b;--card:#171717;--accent:#e11d48;--text:#fff';
+if(t==='cosmic')document.documentElement.style.cssText='--bg:#0f172a;--card:#1e293b;--accent:#8b5cf6;--text:#fff';
+if(t==='matrix')document.documentElement.style.cssText='--bg:#000;--card:#062a06;--accent:#22c55e;--text:#fff';
+if(t==='sunrise')document.documentElement.style.cssText='--bg:#2a1400;--card:#4b2500;--accent:#f59e0b;--text:#fff';
+}
+
+document.getElementById('mode').innerText =
+window.innerWidth < 768 ? '📱 Mobile Mode' : '💻 Desktop Mode';
+
+document.getElementById('displayMode').innerText =
+window.innerWidth < 768 ? 'Mobile Layout Active' : 'Desktop Layout Active';
+
+loadProfile();
+update();
+</script>
+</body>
+</html>

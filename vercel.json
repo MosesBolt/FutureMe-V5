@@ -1,0 +1,16 @@
+<div class="card">
+    <h2>Future Profile</h2>
+
+    <input id="futureName" placeholder="Future Name">
+
+    <input id="futureCareer" placeholder="Future Career">
+
+    <button onclick="saveProfile()">
+        Save Profile
+    </button>
+
+    <div class="profile">
+        <h3 id="displayName">Future You</h3>
+        <p id="displayCareer"></p>
+    </div>
+</div>
